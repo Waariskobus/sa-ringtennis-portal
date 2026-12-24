@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SA Ringtennis Official Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{ --green:#16a34a; --green-dark:#166534; --gold:#f5a800; --white:#fff; --text:#1a1f5e; --border:#e2e5f0; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Barlow',sans-serif; background:#f4f5f9; color:var(--text); padding-bottom:50px;}
+#login-screen{position:fixed; top:0; left:0; width:100%; height:100%; background:var(--green-dark); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;}
+.login-card{background:white; width:100%; max-width:400px; padding:40px; border-radius:15px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.3);}
+.login-logo{height:80px; margin-bottom:20px;}
+.hdr{background:linear-gradient(135deg, var(--green-dark), var(--green)); padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between; color:white; position:sticky; top:0; z-index:100;}
+.hdr-brand{display:flex; align-items:center; gap:12px;}
+.hdr-logo{height:48px; background:white; border-radius:4px; padding:2px;}
+.nav{display:flex; gap:5px; flex-wrap:wrap;}
+.nav-btn{padding:8px 12px; background:transparent; border:none; color:white; font-family:'Barlow Condensed'; font-weight:700; cursor:pointer; text-transform:uppercase; border-radius:4px;}
+.nav-btn.active{background:var(--gold); color:var(--green-dark);}
+.status{background:var(--text); color:white; text-align:center; padding:6px; font-size:12px; font-weight:700;}
+.status.online{background:var(--green-dark);}
+.content{padding:1.5rem; max-width:1000px; margin:0 auto;}
+.section{display:none;} .section.active{display:block;}
+.card{background:white; border-radius:12px; padding:1.5rem; margin-bottom:1rem; border:1px solid var(--border); box-shadow:0 2px 4px rgba(0,0,0,0.05);}
+.card-title{font-family:'Barlow Condensed'; font-size:1.25rem; color:var(--green-dark); border-bottom:2px solid var(--gold); margin-bottom:1rem; padding-bottom:5px; text-transform:uppercase;}
+.g2{display:grid; grid-template-columns:1fr 1fr; gap:1rem;}
+label{display:block; font-size:11px; font-weight:800; color:var(--green-dark); text-transform:uppercase; margin-bottom:4px;}
+input, select, textarea{width:100%; padding:12px; border:1px solid var(--border); border-radius:6px; margin-bottom:10px; font-family:inherit;}
+.btn{width:100%; padding:14px; background:var(--gold); color:var(--green-dark); border:none; border-radius:6px; font-weight:800; font-family:'Barlow Condensed'; text-transform:uppercase; cursor:pointer; font-size:1rem;}
+.score-row{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:1rem; margin:1rem 0;}
+.score-box{text-align:center; background:#f8fafc; padding:12px; border-radius:8px;}
+.score-val{font-size:40px; font-weight:800; color:var(--green-dark); margin:8px 0;}
+.adj-btn{width:42px; height:42px; border-radius:4px; border:none; font-size:20px; font-weight:800; cursor:pointer; margin:0 4px;}
+table{width:100%; border-collapse:collapse;}
+th{text-align:left; font-size:11px; color:var(--green-dark); padding:10px; border-bottom:2px solid var(--gold);}
+td{padding:10px; border-bottom:1px solid var(--border); font-size:13px;}
+.badge{padding:3px 7px; border-radius:3px; font-size:10px; font-weight:700; text-transform:uppercase;}
+.badge-admin{background:#dbeafe; color:#1e3a8a;}
+.badge-player{background:#fef3c7; color:#92400e;}
+@media(max-width:600px){.g2, .score-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <img src="images-2.png" class="login-logo" alt="SA Ringtennis" onerror="this.style.display='none'">
+    <h2 style="font-family:'Barlow Condensed'; color:var(--green-dark); margin-bottom:8px;">MANAGEMENT PORTAL</h2>
+    <p style="font-size:13px; color:#666; margin-bottom:20px;">Enter Official Credentials</p>
+    <input type="text" placeholder="Username (e.g. SA_Admin)" id="l-user">
+    <input type="password" placeholder="Access Code" id="l-pass">
+    <button class="btn" onclick="doLogin()">Authorize Access</button>
+  </div>
+</div>
+
+<div id="main-app" style="display:none;">
+  <div class="hdr">
+    <div class="hdr-brand">
+      <img src="images-2.png" class="hdr-logo" alt="Logo" onerror="this.style.display='none'">
+      <div style="font-family:'Barlow Condensed'; font-weight:800; font-size:1.25rem;">SA RINGTENNIS</div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="nav('home', this)">Home</button>
+      <button class="nav-btn" onclick="nav('results', this)">Logs</button>
+      <button class="nav-btn" onclick="nav('match', this)">Match</button>
+      <button class="nav-btn" onclick="nav('admin', this)">Admin</button>
+    </nav>
+  </div>
+  <div id="status" class="status">Connecting to database...</div>
+
+  <div class="content">
+    <section id="sec-home" class="section active">
+      <div class="card">
+        <div class="card-title">System Dashboard</div>
+        <p><strong>Official SA Ringtennis Portal</strong><br><small>Cloud-synced tournament, player, and match management.</small></p>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="card-title">Registered People</div><div id="stat-players" style="font-size:32px;font-weight:800;">0</div></div>
+        <div class="card"><div class="card-title">Logged Matches</div><div id="stat-matches" style="font-size:32px;font-weight:800;">0</div></div>
+      </div>
+    </section>
+
+    <section id="sec-results" class="section">
+      <div id="league-tables"></div>
+      <div class="card">
+        <div class="card-title">Recent Match History</div>
+        <div style="overflow-x:auto">
+          <table id="match-history">
+            <thead><tr><th>Tournament</th><th>Matchup</th><th>Score</th><th>Referee</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-match" class="section">
+      <div class="card">
+        <div class="card-title">Log Official Result</div>
+        <label>Tournament</label>
+        <select id="m-tourney"></select>
+        <div class="score-row">
+          <div class="score-box">
+            <label>Player 1</label>
+            <select id="m-p1"></select>
+            <div class="score-val" id="d-s1">0</div>
+            <button class="adj-btn" style="background:#fee2e2" onclick="adj('s1',-1)">-</button>
+            <button class="adj-btn" style="background:#dcfce7" onclick="adj('s1',1)">+</button>
+          </div>
+          <div style="font-weight:800; color:var(--gold); text-align:center;">VS</div>
+          <div class="score-box">
+            <label>Player 2</label>
+            <select id="m-p2"></select>
+            <div class="score-val" id="d-s2">0</div>
+            <button class="adj-btn" style="background:#fee2e2" onclick="adj('s2',-1)">-</button>
+            <button class="adj-btn" style="background:#dcfce7" onclick="adj('s2',1)">+</button>
+          </div>
+        </div>
+        <label>Referee</label>
+        <input id="m-ref" placeholder="Enter Official Name">
+        <button class="btn" onclick="submitMatch()">Securely Log Result</button>
+      </div>
+    </section>
+
+    <section id="sec-admin" class="section">
+      <div class="card">
+        <div class="card-title">Tournament Management</div>
+        <div class="g2">
+          <input id="t-name" placeholder="Tournament Name">
+          <input id="t-venue" placeholder="Venue">
+        </div>
+        <button class="btn" onclick="addTourney()">Create New Event</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Register Participant / Official</div>
+        <div class="g2">
+          <input id="p-name" placeholder="Full Name">
+          <select id="p-role">
+            <option value="Player">Player</option>
+            <option value="SA Admin">SA Admin</option>
+            <option value="Raad Member">Raad Member</option>
+            <option value="Club Manager">Club Manager</option>
+            <option value="Coach">Coach</option>
+          </select>
+        </div>
+        <div class="g2">
+          <select id="p-group">
+            <option>Juniors O/13</option><option>Juniors O/16</option>
+            <option>Juniors O/21</option><option>Masters</option><option>Veterans</option>
+          </select>
+          <input id="p-dob" type="date">
+        </div>
+        <button class="btn" onclick="addPlayer()">Add to Master Directory</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Bulk CSV Import (Players)</div>
+        <p style="font-size:12px;color:#666;margin-bottom:8px;">One per line: <code>Name,Age Group,DOB (YYYY-MM-DD),Role</code></p>
+        <textarea id="csv-input" rows="4" placeholder="Jan van der Merwe,Masters,1990-05-12,Player"></textarea>
+        <button class="btn" onclick="importCSV()">Import All Rows</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Master Directory</div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Name</th><th>Classification</th><th>Group</th></tr></thead>
+            <tbody id="directory-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const API = 'https://ringtennis-api.onrender.com/api';
+let players = [], matches = [], tournaments = [], s1 = 0, s2 = 0;
+
+function doLogin() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'block';
+  sync();
+}
+
+async function sync() {
+  try {
+    const [p, m, t] = await Promise.all([
+      fetch(`${API}/players`).then(r => r.json()),
+      fetch(`${API}/matches`).then(r => r.json()),
+      fetch(`${API}/tournaments`).then(r => r.json())
+    ]);
+    players = Array.isArray(p) ? p : [];
+    matches = Array.isArray(m) ? m : [];
+    tournaments = Array.isArray(t) ? t : [];
+    const st = document.getElementById('status');
+    st.innerText = '🟢 SYSTEM ONLINE & CONNECTED';
+    st.className = 'status online';
+    updateUI();
+  } catch (e) {
+    const st = document.getElementById('status');
+    st.innerText = '🔴 RECONNECTING TO SERVER... (Wait ~30s if waking up)';
+    st.className = 'status';
+  }
+}
+
+function updateUI() {
+  document.getElementById('stat-players').innerText = players.length;
+  document.getElementById('stat-matches').innerText = matches.length;
+  const pOpt = players.filter(p => p.role === 'Player').map(p => `<option value="${p.uid}">${p.name} (${p.age_group})</option>`).join('');
+  document.getElementById('m-p1').innerHTML = pOpt;
+  document.getElementById('m-p2').innerHTML = pOpt;
+  const tOpt = tournaments.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+  document.getElementById('m-tourney').innerHTML = tOpt || '<option value="">No Active Tournaments</option>';
+  document.getElementById('directory-list').innerHTML = players.map(p => `
+    <tr><td><strong>${p.name}</strong></td><td><span class="badge ${p.role === 'Player' ? 'badge-player' : 'badge-admin'}">${p.role}</span></td><td>${p.role === 'Player' ? p.age_group : 'Management'}</td></tr>`).join('');
+  document.getElementById('match-history').querySelector('tbody').innerHTML = matches.map(m => `
+    <tr><td>${m.tournament}</td><td>${m.p1_name} vs ${m.p2_name}</td><td><strong>${m.s1}-${m.s2}</strong></td><td>${m.referee}</td></tr>`).join('');
+  renderLeagues();
+}
+
+function renderLeagues() {
+  const groups = [...new Set(players.filter(p => p.role === 'Player').map(p => p.age_group))];
+  const container = document.getElementById('league-tables');
+  container.innerHTML = '';
+  groups.forEach(g => {
+    const roster = players.filter(p => p.role === 'Player' && p.age_group === g);
+    let data = roster.map(p => ({ n: p.name, id: p.uid, p: 0, w: 0, d: 0, l: 0, pd: 0, pts: 0 }));
+    matches.forEach(m => {
+      const a = data.find(d => d.id === m.p1_uid), b = data.find(d => d.id === m.p2_uid);
+      if (a && b) {
+        a.p++; b.p++; a.pd += (m.s1 - m.s2); b.pd += (m.s2 - m.s1);
+        if (m.s1 > m.s2) { a.w++; a.pts += 2; b.l++; }
+        else if (m.s2 > m.s1) { b.w++; b.pts += 2; a.l++; }
+        else { a.d++; b.d++; a.pts++; b.pts++; }
+      }
+    });
+    data.sort((x, y) => y.pts - x.pts || y.pd - x.pd);
+    let h = `<div class="card"><div class="card-title">Standings: ${g}</div><div style="overflow-x:auto"><table><tr><th>Name</th><th>P</th><th>W</th><th>D</th><th>L</th><th>PD</th><th>PTS</th></tr>`;
+    data.forEach(r => h += `<tr><td><strong>${r.n}</strong></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.pd}</td><td><strong>${r.pts}</strong></td></tr>`);
+    container.innerHTML += h + '</table></div></div>';
+  });
+}
+
+function adj(s, v) {
+  if (s === 's1') s1 = Math.max(0, s1 + v); else s2 = Math.max(0, s2 + v);
+  document.getElementById('d-s1').innerText = s1;
+  document.getElementById('d-s2').innerText = s2;
+}
+
+async function addTourney() {
+  const name = document.getElementById('t-name').value.trim();
+  const venue = document.getElementById('t-venue').value.trim();
+  if (!name) return alert('Enter a tournament name.');
+  await fetch(`${API}/tournaments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, venue }) });
+  document.getElementById('t-name').value = '';
+  document.getElementById('t-venue').value = '';
+  sync();
+}
+
+async function addPlayer() {
+  const name = document.getElementById('p-name').value.trim();
+  const role = document.getElementById('p-role').value;
+  const age_group = document.getElementById('p-group').value;
+  const dob = document.getElementById('p-dob').value || '2000-01-01';
+  if (!name) return alert('Enter a name.');
+  await fetch(`${API}/players`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: `${name}_${dob}`, name, age_group, role }) });
+  document.getElementById('p-name').value = '';
+  sync();
+}
+
+async function importCSV() {
+  const lines = document.getElementById('csv-input').value.split('\n').map(l => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    const [name, age_group, dob, role] = line.split(',').map(x => (x || '').trim());
+    if (!name) continue;
+    const g = age_group || 'Masters';
+    const d = dob || '2000-01-01';
+    const r = role || 'Player';
+    await fetch(`${API}/players`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: `${name}_${d}`, name, age_group: g, role: r }) });
+  }
+  document.getElementById('csv-input').value = '';
+  sync();
+  alert('CSV Import Complete.');
+}
+
+async function submitMatch() {
+  const p1_uid = document.getElementById('m-p1').value;
+  const p2_uid = document.getElementById('m-p2').value;
+  const referee = document.getElementById('m-ref').value.trim();
+  const tournament = document.getElementById('m-tourney').value;
+  if (!p1_uid || !p2_uid || p1_uid === p2_uid || !referee || !tournament) return alert('Select a tournament, two different players, and enter a referee.');
+  await fetch(`${API}/matches`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tournament, p1_uid, p2_uid, s1, s2, referee }) });
+  s1 = 0; s2 = 0; adj('s1', 0); adj('s2', 0);
+  sync();
+  alert('Match Recorded & Standings Updated.');
+}
+
+function nav(s, btn) {
+  document.querySelectorAll('.section').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('sec-' + s).classList.add('active');
+  btn.classList.add('active');
+}
+
+setInterval(sync, 15000);
+</script>
+</body>
+</html>
